@@ -1,0 +1,64 @@
+# =============================================================================
+# Urban Mobility & Weather Correlator — pipeline configuration
+# -----------------------------------------------------------------------------
+# Every path, URL and threshold used by the pipeline lives here so the project
+# can be re-pointed at another city / GBFS feed without touching code.
+# =============================================================================
+
+project:
+  name: urban-mobility-weather-correlator
+  # All timestamps are stored and joined in UTC end-to-end.
+  timezone: UTC
+
+# --- City used for the weather query (must match the mobility feed's city) ---
+city:
+  name: "New York City"
+  latitude: 40.7128
+  longitude: -74.0060
+
+# --- Data sources (free, public, no API key required) ------------------------
+sources:
+  mobility:
+    provider: citibike-gbfs
+    # GBFS = General Bikeshare Feed Specification (open standard, no auth).
+    station_information_url: "https://gbfs.citibikenyc.com/gbfs/en/station_information.json"
+    station_status_url: "https://gbfs.citibikenyc.com/gbfs/en/station_status.json"
+  weather:
+    provider: open-meteo
+    base_url: "https://api.open-meteo.com/v1/forecast"
+    # Hourly variables requested from Open-Meteo.
+    hourly_fields:
+      - temperature_2m
+      - precipitation
+      - rain
+      - wind_speed_10m
+      - relative_humidity_2m
+      - weather_code
+    past_days: 1        # include yesterday so late-arriving snapshots still join
+    forecast_days: 1
+
+# --- HTTP behaviour -----------------------------------------------------------
+http:
+  timeout_seconds: 30
+  max_retries: 4
+  backoff_base_seconds: 2   # sleep = base * 2^attempt (+ jitter)
+
+# --- Local data lake layout (mock S3-style, hive-partitioned) -----------------
+lake:
+  bronze_root: data/bronze
+  silver_root: data/silver
+  gold_root: data/gold
+  quality_root: data/silver/_quality
+
+# --- Data quality thresholds ---------------------------------------------------
+quality:
+  max_future_timestamp_minutes: 60   # snapshots reported further in the future are rejected
+  min_join_coverage_pct: 80          # WARN if fewer silver rows get a weather match
+  max_reject_pct: 20                 # WARN if more raw rows are quarantined
+
+# --- Business/analytics thresholds ---------------------------------------------
+analytics:
+  wet_hour_precip_mm: 0.2      # an hour with more precipitation than this is "wet"
+  rainy_day_precip_mm: 2.5     # daily total for "Rainy" severity
+  severe_day_precip_mm: 10.0   # daily total for "Severe" severity
+  severe_wind_kmh: 50.0        # max hourly wind for "Severe" severity

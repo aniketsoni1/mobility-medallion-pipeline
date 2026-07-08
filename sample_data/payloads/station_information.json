@@ -1,0 +1,17 @@
+{
+  "last_updated": 1783252800,
+  "ttl": 5,
+  "version": "2.3",
+  "data": {
+    "stations": [
+      {"station_id": "S001", "name": "W 21 St & 6 Ave", "lat": 40.7414, "lon": -73.9942, "capacity": 30},
+      {"station_id": "S002", "name": "Broadway & W 41 St", "lat": 40.7550, "lon": -73.9870, "capacity": 40},
+      {"station_id": "S003", "name": "Corrupt Coords Plaza", "lat": 999.0, "lon": -73.9900, "capacity": 20},
+      {"station_id": "S005", "name": "Central Park S & 6 Ave", "lat": 40.7659, "lon": -73.9763, "capacity": 50},
+      {"station_id": "S006", "name": "E 10 St & Ave A", "lat": 40.7273, "lon": -73.9814, "capacity": 25},
+      {"station_id": "S007", "name": "Future Ln & Times Sq", "lat": 40.7580, "lon": -73.9855, "capacity": 20},
+      {"station_id": "S008", "name": "Pier 40 - Hudson River Park", "lat": 40.7277, "lon": -74.0113, "capacity": 35},
+      {"station_id": "S009", "name": "Lafayette St & E 8 St", "lat": 40.7302, "lon": -73.9911, "capacity": 28}
+    ]
+  }
+}

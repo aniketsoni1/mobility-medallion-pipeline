@@ -1,0 +1,27 @@
+# Data lake — regenerated on every run, never committed
+data/
+
+# Logs
+logs/
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment
+.env
+
+# OS / editor noise
+.DS_Store
+.idea/
+.vscode/

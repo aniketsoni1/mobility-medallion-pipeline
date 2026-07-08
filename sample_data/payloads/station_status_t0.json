@@ -1,0 +1,18 @@
+{
+  "last_updated": 1783252800,
+  "ttl": 5,
+  "version": "2.3",
+  "data": {
+    "stations": [
+      {"station_id": "S001", "num_bikes_available": 10, "num_docks_available": 20, "is_renting": 1, "is_returning": 1, "last_reported": 1783252800},
+      {"station_id": "S002", "num_bikes_available": 35, "num_docks_available": 5, "is_renting": 1, "is_returning": 1, "last_reported": 1783252800},
+      {"station_id": "S003", "num_bikes_available": 5, "num_docks_available": 15, "is_renting": 1, "is_returning": 1, "last_reported": 1783252800},
+      {"station_id": "S004", "num_bikes_available": 3, "num_docks_available": 7, "is_renting": 1, "is_returning": 1, "last_reported": 1783252800},
+      {"station_id": "S006", "num_bikes_available": -99, "num_docks_available": 10, "is_renting": 1, "is_returning": 1, "last_reported": 1783252800},
+      {"station_id": "S007", "num_bikes_available": 8, "num_docks_available": 12, "is_renting": 1, "is_returning": 1, "last_reported": 1814788800},
+      {"station_id": "S008", "num_bikes_available": 9, "num_docks_available": 26, "is_renting": 1, "is_returning": 1, "last_reported": 1783252800},
+      {"station_id": "S009", "num_bikes_available": 25, "num_docks_available": 3, "is_renting": 1, "is_returning": 1, "last_reported": 1783252800},
+      {"station_id": "", "num_bikes_available": 4, "num_docks_available": 6, "is_renting": 1, "is_returning": 1, "last_reported": 1783252800}
+    ]
+  }
+}

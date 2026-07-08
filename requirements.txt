@@ -1,0 +1,9 @@
+# Core pipeline dependencies
+duckdb>=1.1.0          # Embedded OLAP engine for Silver/Gold transformations
+requests>=2.32.0       # HTTP client for Bronze ingestion
+pandas>=2.2.0          # DataFrame previews / CSV exports
+pyarrow>=16.0.0        # Parquet read/write support
+PyYAML>=6.0.1          # Config file parsing
+
+# Testing
+pytest>=8.2.0

@@ -1,0 +1,131 @@
+# =============================================================================
+# Medallion Architecture ETL — Urban Mobility & Weather Correlator
+# -----------------------------------------------------------------------------
+# Orchestrates the daily Bronze -> Silver -> Gold pipeline on GitHub Actions:
+#   1. unit tests gate the run
+#   2. each layer runs as an explicit, named step
+#   3. Gold outputs + DQ reports + logs are published as artifacts (7 days)
+#   4. any failure automatically opens a GitHub Issue assigned to the owner
+# No secrets are required — all data sources are free and keyless.
+# =============================================================================
+name: Medallion ETL Pipeline
+
+on:
+  schedule:
+    - cron: "0 6 * * *"      # daily at 06:00 UTC
+  workflow_dispatch:          # manual runs from the Actions tab
+    inputs:
+      offline:
+        description: "Use bundled sample data instead of live APIs"
+        type: boolean
+        default: false
+
+# Least-privilege: read the repo, write issues (for failure alerts) — nothing else.
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: medallion-pipeline
+  cancel-in-progress: false   # never kill a half-finished daily load
+
+jobs:
+  medallion-etl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cache pip dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run unit tests (quality gate)
+        run: python -m pytest
+
+      - name: "Bronze: ingest raw mobility + weather data"
+        run: |
+          if [ "${{ inputs.offline }}" = "true" ]; then
+            python -m src.bronze_ingest --offline
+          else
+            python -m src.bronze_ingest
+          fi
+
+      - name: "Silver: clean, validate and conform (DuckDB)"
+        run: python -m src.silver_clean
+
+      - name: "Gold: build business aggregates"
+        run: python -m src.gold_aggregate
+
+      - name: Publish Gold analytical outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: gold-analytical-data
+          path: |
+            data/gold/*.parquet
+            data/gold/*.csv
+            data/gold/dq_report.md
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Publish data quality reports and logs
+        if: always()          # ship diagnostics even when a layer failed
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-reports-and-logs
+          path: |
+            data/silver/_quality/
+            logs/
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Open a GitHub Issue on failure
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = [
+              `The scheduled Medallion ETL run failed.`,
+              ``,
+              `- **Run:** ${runUrl}`,
+              `- **Commit:** ${context.sha}`,
+              `- **Triggered by:** ${context.eventName}`,
+              ``,
+              `See \`docs/runbook.md\` for triage steps (check the failing step's`,
+              `logs first — Bronze failures are usually transient API errors).`,
+            ].join("\n");
+            const issue = await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `Medallion pipeline failure — ${new Date().toISOString().slice(0, 10)}`,
+              body,
+              labels: ["pipeline-failure"],
+            });
+            // Best effort: assign the repo owner (fails silently for orgs).
+            try {
+              await github.rest.issues.addAssignees({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.data.number,
+                assignees: [context.repo.owner],
+              });
+            } catch (e) {
+              core.warning(`Could not assign issue: ${e.message}`);
+            }

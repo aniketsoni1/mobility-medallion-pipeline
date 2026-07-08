@@ -1,0 +1,11 @@
+[project]
+name = "urban-mobility-weather-correlator"
+version = "1.0.0"
+description = "Serverless Medallion Architecture pipeline correlating bike-share availability with weather (DuckDB + GitHub Actions)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+# Allows `import src.*` from the repo root without installing the package.
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"
